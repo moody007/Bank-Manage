@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title layout:title-pattern="$LAYOUT_TITLE - $CONTENT_TITLE">Bank Management System</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <th:block layout:fragment="head-extra" />
+</head>
+<body>
+<nav class="navbar">
+    <div class="container navbar-container">
+        <a class="navbar-brand" th:href="@{/dashboard}">BankSys</a>
+
+        <button class="navbar-toggler" type="button" id="navbar-toggler" aria-controls="navbar-collapsible-content" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="toggler-icon top-bar"></span>
+            <span class="toggler-icon middle-bar"></span>
+            <span class="toggler-icon bottom-bar"></span>
+        </button>
+        
+        <div class="navbar-collapse" id="navbar-collapsible-content">
+            <div class="navbar-links">
+                <span sec:authorize="hasRole('MANAGER')">
+                    <a class="nav-link" th:href="@{/manager/create-staff}">Create Staff</a>
+                    <a class="nav-link" th:href="@{/manager/pending-accounts}">Pending Accounts</a>
+                    <a class="nav-link" th:href="@{/manager/pending-loans}">Pending Loans</a>
+                    <a class="nav-link" th:href="@{/manager/pending-fds}">Pending FDs</a>
+                    <a class="nav-link" th:href="@{/manager/grievances}">View Grievances</a>
+                </span>
+
+                <span sec:authorize="hasRole('STAFF')">
+                    <a class="nav-link" th:href="@{/staff/create-customer-account}">Create Customer & Account</a>
+                    <a class="nav-link" th:href="@{/staff/transactions}">Transactions</a>
+                    <a class="nav-link" th:href="@{/staff/grievances}">Grievances</a>
+                </span>
+
+                <span sec:authorize="hasRole('CUSTOMER')">
+                    <a class="nav-link" th:href="@{/customer/apply-loan}">Apply Loan</a>
+                    <a class="nav-link" th:href="@{/customer/apply-fd}">Apply FD</a>
+                    <a class="nav-link" th:href="@{/customer/file-grievance}">File Grievance</a>
+                    <a class="nav-link" th:href="@{/customer/profile/update}">Update Profile</a>
+                </span>
+
+                <div class="navbar-logout" sec:authorize="isAuthenticated()">
+                    <span class="user-greeting">Welcome, <span sec:authentication="name">User</span>!</span>
+                    <form th:action="@{/logout}" method="post" class="logout-form">
+                        <button type="submit" class="btn-logout btn">Logout</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>
+<div class="container page-content">
+    <div th:if="${successMessage}" class="alert alert-success" role="alert" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-danger" role="alert" th:text="${errorMessage}"></div>
+    <div th:if="${warningMessage}" class="alert alert-warning" role="alert" th:text="${warningMessage}"></div>
+    <div th:if="${infoMessage}" class="alert alert-info" role="alert" th:text="${infoMessage}"></div>
+
+    <div layout:fragment="content">
+        <p>Default Layout Content (This should not be visible if layout is working)</p>
+    </div>
+</div>
+
+<footer>
+    <div class="container" style="text-align: center; margin-top: 30px; color: #666; font-size: 0.9em;">
+        © <span th:text="${#dates.year(#dates.createNow())}"></span> Bank Management System
+    </div>
+</footer>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(document).ready(function() {
+        const $toggler = $('#navbar-toggler');
+        const $content = $('#navbar-collapsible-content');
+
+        $toggler.on('click', function() {
+            $content.toggleClass('show');
+            const isExpanded = $content.hasClass('show');
+            $toggler.attr('aria-expanded', isExpanded);
+            $toggler.toggleClass('active');
+        });
+    });
+</script>
+
+<th:block layout:fragment="scripts-extra" />
+</body>
+</html>
